@@ -80,6 +80,8 @@
 </ul>
 <h2>Platforms</h2>
 <p><strong>Linux x86-64 first.</strong> Emscripten demos live under <code>examples/*-emscripten</code> (for example <code>examples/window-emscripten</code>) and build with <code>--target wasm32-emscripten</code>.</p>
+<h3>Browser audio note</h3>
+<p>On browsers, sound playback still needs a user gesture before SDL3 can resume the page&#x27;s <code>AudioContext</code>. Plan for click-to-start, an explicit unmute action, or another in-app activation before beginning audio.</p>
 <h2>Short window example</h2>
 <p>Copied from JogSDL <code>examples/window/main.jog</code> (not re-checked here — this environment has no v2 <code>jog</code>).</p>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">import jog_sdl.sdl
@@ -150,7 +152,7 @@ libdir.linux ../path/to/sdl3/lib</code></pre>
 <p><a href="https://github.com/Jog-lang/JogSDL">https://github.com/Jog-lang/JogSDL</a></p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

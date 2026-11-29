@@ -56,6 +56,7 @@
 <p><strong>Jog</strong> is a low-level language in the same place as C and Go. You work with functions, explicit layouts, and pointers. Memory is managed by hand — no GC. Code is built from structs, methods, and structural interfaces. On top of that sit coroutines, contexts (implicit parameters matched by type), and a few conveniences from Go, Kotlin, and TypeScript.</p>
 <p>The product compiler is the Zig-hosted <strong><code>jog</code></strong> (<code>jog</code> 0.2.x-v2) on JogCompiler branch <strong><code>develop</code></strong> (tracking alias <strong><code>v2</code></strong>). Native builds go IR → asm → <code>zig cc</code>; WebAssembly uses <code>--target wasm32-emscripten</code> (IR → C → emcc). Source files use <code>.jog</code>. The module manifest is <code>jog.mod</code>. Distributed libraries use <code>.jogz</code> archives.</p>
 <p>This site is the public user wiki for an <strong>early preview</strong>. Expect rough edges; guides describe what the Zig tip actually compiles. Older C seed (<code>seed</code>) and self-hosted Jog (<code>develop-jogc</code>) trees are archives only.</p>
+<p>Recent public-doc refreshes cover native structured coroutines (<code>scope</code>, <code>go</code>, <code>Chan</code>, <code>select</code>), JogBuild package-index / <code>get</code> / config / object slices, <code>emit-object</code> / <code>bindgen</code>, and current browser SDL caveats.</p>
 <h2>Start here</h2>
 <ul>
 <li><a href="getting-started/">Getting started</a> — build <code>jog</code> with Zig from <code>develop</code></li>
@@ -95,7 +96,7 @@ fn colorCode(c: Color): i64 {
 }</code></pre>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

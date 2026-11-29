@@ -28,6 +28,10 @@ API docs live **in-module** (comments on public `sdl.*` declarations). The offic
 
 **Linux x86-64 first.** Emscripten demos live under `examples/*-emscripten` (for example `examples/window-emscripten`) and build with `--target wasm32-emscripten`.
 
+### Browser audio note
+
+On browsers, sound playback still needs a user gesture before SDL3 can resume the page's `AudioContext`. Plan for click-to-start, an explicit unmute action, or another in-app activation before beginning audio.
+
 ## Short window example
 
 Copied from JogSDL `examples/window/main.jog` (not re-checked here — this environment has no v2 `jog`).

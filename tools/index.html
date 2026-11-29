@@ -56,9 +56,17 @@
 <p>Beside the Zig-hosted compiler <code>jog</code>, two companion projects help day-to-day work. Both track the v2 line.</p>
 <p>Set <strong><code>JOG</code></strong> to your <code>jog</code> binary (or put it on <code>PATH</code>). See <a href="../getting-started/">Getting started</a> and <a href="../toolchain/">Toolchain</a>.</p>
 <h2>JogBuild</h2>
-<p><a href="https://github.com/Jog-lang/JogBuild">JogBuild</a> reads <code>jog.mod</code>, resolves local folder and <code>.jogz</code> dependencies, unpacks archives into a cache, writes <code>jog.lock</code>, packs libraries, and invokes the compiler with <code>--module &lt;name&gt;=&lt;dir&gt;</code> flags.</p>
-<p>Commands include <code>init</code>, <code>build</code>, <code>run</code>, <code>test</code>, <code>pack</code>, <code>deps</code>, and <code>help</code>.</p>
-<p>There is <strong>no network fetch</strong> yet — only local paths and <code>.jogz</code> archives on disk. Optionally set <code>JOG_CACHE</code> for the module cache.</p>
+<p><a href="https://github.com/Jog-lang/JogBuild">JogBuild</a> reads <code>jog.mod</code>, resolves local folder, versioned, and <code>.jogz</code> dependencies, unpacks archives into a cache, writes <code>jog.lock</code>, packs libraries, and invokes the compiler with <code>--module &lt;name&gt;=&lt;dir&gt;</code> flags.</p>
+<p>Commands include <code>init</code>, <code>build</code>, <code>run</code>, <code>test</code>, <code>pack</code>, <code>publish</code>, <code>get</code>, <code>deps</code>, and <code>help</code>.</p>
+<p>Current slices worth knowing:</p>
+<ul>
+<li><code>get [--index dir] &lt;module&gt; [&lt;version&gt;]</code> and <code>get --file archive.jogz</code></li>
+<li>local package-index publish / fetch via <code>JOG_INDEX</code></li>
+<li><code>deps --flags</code> for editors and tool wrappers</li>
+<li><code>--config &lt;name&gt;</code> with <code>config</code>, <code>libdir.&lt;config&gt;</code>, and <code>link.&lt;config&gt;</code> manifest lines</li>
+<li><code>.jogz</code> <code>obj/&lt;target&gt;/</code> pack/consume, plus <code>emit-object</code> production for <code>@export</code> free functions when packing against v2</li>
+</ul>
+<p>HTTP registries are still later; today the fetch story is a local index or a local archive/file path. Optionally set <code>JOG_CACHE</code> for the module cache.</p>
 <pre><code>jog build -o out/jog-build
 out/jog-build help</code></pre>
 <p>Prefer <code>jog-build</code> when a module has <code>require</code> lines. The compiler itself never follows dependency paths.</p>
@@ -68,7 +76,8 @@ out/jog-build help</code></pre>
 <ul>
 <li>TextMate highlighting (client-side)</li>
 <li><strong>Diagnostics</strong> on open/change/save via <code>jog check --diag=json</code> (module flags from <code>jog-build deps --flags</code> when available)</li>
-<li><strong>Document symbols</strong>, <strong>hover</strong>, <strong>go to definition</strong>, <strong>completion</strong></li>
+<li><strong>Document symbols</strong>, <strong>workspace symbols</strong>, <strong>hover</strong>, <strong>go to definition</strong></li>
+<li><strong>Completion</strong>, <strong>references</strong>, <strong>rename</strong>, <strong>signature help</strong></li>
 </ul>
 <p>Build the Zig server from <code>server/</code>:</p>
 <pre><code>cd server &amp;&amp; zig build
@@ -89,18 +98,18 @@ out/jog-build help</code></pre>
 <tr>
 <td>JogBuild</td>
 <td>Dependency / pack / invoke</td>
-<td>Local deps and archives</td>
+<td>Local index, cache, pack, config, object slices</td>
 </tr>
 <tr>
 <td>JogLSP</td>
 <td>Editor language server</td>
-<td>Diags, symbols, hover, definition, completion</td>
+<td>Diags, symbols, hover, definition, completion, refs, rename</td>
 </tr>
 </tbody></table>
 <p>See also <a href="../toolchain/">Toolchain</a> and <a href="../links/">Links</a>.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

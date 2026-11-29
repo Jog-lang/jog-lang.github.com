@@ -115,6 +115,14 @@ source types.jog</code></pre>
 <td>Native libraries</td>
 </tr>
 <tr>
+<td><code>config &lt;name&gt;...</code></td>
+<td>Declared build configurations for JogBuild</td>
+</tr>
+<tr>
+<td><code>link.&lt;config&gt;</code> / <code>libdir.&lt;config&gt;</code></td>
+<td>Apply only under <code>jog-build --config &lt;name&gt;</code></td>
+</tr>
+<tr>
 <td><code>targets &lt;os&gt;...</code></td>
 <td><code>expect</code>/<code>actual</code> coverage</td>
 </tr>
@@ -123,6 +131,12 @@ source types.jog</code></pre>
 <p>The compiler never follows <code>require</code> paths by itself. Pass <code>--module name=dir</code> (or use <a href="../tools/">JogBuild</a>) for each dependency.</p>
 <h2><code>.jogz</code></h2>
 <p>A distributed library is a <code>.jogz</code> zip of module source. JogBuild unpacks archives into a cache and points <code>jog</code> at source folders. The compiler only reads folders.</p>
+<p>Current packaging slices:</p>
+<ul>
+<li><code>jog-build publish</code> writes a local package index</li>
+<li><code>jog-build get</code> fetches into the cache <code>dl/</code> area and records remote lock metadata</li>
+<li>archives may include <code>obj/&lt;target&gt;/</code> for prebuilt native objects, which JogBuild forwards to the v2 compiler as <code>--object</code></li>
+</ul>
 <h2>Layout sketch</h2>
 <pre><code>myapp/
   jog.mod
@@ -132,7 +146,7 @@ source types.jog</code></pre>
   out/          # git-ignore</code></pre>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

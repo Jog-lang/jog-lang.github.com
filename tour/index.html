@@ -106,7 +106,7 @@ fn code(c: Color): i64 {
         Green -&gt; 2
     }
 }</code></pre>
-<p>Enum payloads, lambdas, and <code>if</code> expressions are specified but <strong>not yet</strong> on v2.</p>
+<p>Enum payloads are still a gap on v2. Lambdas, defaults, embedding, tuple field access, and native structured-concurrency forms have landed on the current tip.</p>
 <h2>Packages</h2>
 <p>A <strong>folder is a package</strong>. Files listed in <code>jog.mod</code> (<code>root</code> / <code>source</code>) share declarations. <code>import std.mem</code> is per-file. The entry point is <code>fn main()</code> in the root package. <code>*.test.jog</code> files compile under <code>jog test</code>.</p>
 <h2>Types in brief</h2>
@@ -140,11 +140,11 @@ fn maxOf&lt;T: cmp.Ordered&gt;(a: T, b: T): T {
     if a &gt; b { return a }
     return b
 }</code></pre>
-<p>Coroutines on v2 use <code>go(fn, arg)</code>, <code>yield()</code>, and <code>coro_drain()</code> (see compiler <code>examples/coro_yield.jog</code>). The older <code>scope</code> / <code>go { }</code> / <code>Chan</code> form is not yet on this tip.</p>
+<p>Coroutines on native v2 now include <code>scope</code>, <code>go { }</code>, <code>go(fn, arg)</code>, <code>Task.join()</code>, <code>Chan&lt;T&gt;</code>, and <code>select</code>. On <code>wasm32-emscripten</code>, non-yielding work runs today, but <code>yield</code> and channel park points still wait on Wasm stack-switching / JSPI support.</p>
 <h2>Manifest</h2>
 <pre><code>module hello
 root main.jog</code></pre>
-<p>Optional lines: <code>version</code>, <code>kind</code>, <code>jog 0.2.0</code>, <code>require</code>, <code>export</code>, <code>link</code>, directory <code>source</code>. See <a href="../modules/">Modules</a>.</p>
+<p>Optional lines: <code>version</code>, <code>kind</code>, <code>jog 0.2.0</code>, <code>require</code>, <code>export</code>, <code>link</code>, directory <code>source</code>, and JogBuild <code>config</code> selectors. See <a href="../modules/">Modules</a>.</p>
 <h2>Next</h2>
 <ul>
 <li><a href="../language/">Language</a> — per-feature pages</li>
@@ -153,7 +153,7 @@ root main.jog</code></pre>
 </ul>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

@@ -4,7 +4,18 @@ title: Coroutines
 
 # Coroutines
 
-Stackful coroutines. On the Zig tip the working form is runtime-style:
+Stackful coroutines. On the Zig tip, native builds support both the older runtime-style entry points and the newer structured forms:
+
+```jog
+fn answer(): i64 {
+    var v: i64 = 0
+    scope {
+        val task = go { 40 + 2 }
+        v = task.join()
+    }
+    return v
+}
+```
 
 ```jog
 fn worker(arg: *byte) {
@@ -12,16 +23,10 @@ fn worker(arg: *byte) {
     yield()
     print("w2\n")
 }
-
-fn main() {
-    go(worker, null)
-    coro_drain()
-}
 ```
 
-See also `dispatcher_single()` / multi-worker examples under JogCompiler `examples/coro_*.jog`.
+You can also use `go(fn, arg)`, `coro_drain()`, `Chan<T>`, and `select` on native targets. See [Tour](../../tour/) for the surface summary.
 
-## Not yet on v2
+## Wasm note
 
-- `scope { }` / `go { … }` / `go with (alloc) { … }`
-- `Chan<T>` / `select`
+On `--target wasm32-emscripten`, non-yielding `go` work is available today, but `yield` and channel park points still panic until the runtime can use Wasm stack-switching and/or JSPI.
