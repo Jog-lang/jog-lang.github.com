@@ -91,6 +91,14 @@
 <td>Native or <code>--target wasm32-emscripten</code> executable</td>
 </tr>
 <tr>
+<td><code>emit-object</code></td>
+<td>Native <code>.o</code> / <code>.a</code> for <code>@export</code> free functions</td>
+</tr>
+<tr>
+<td><code>bindgen</code></td>
+<td>Generate editable Jog <code>extern</code> bindings from a C header</td>
+</tr>
+<tr>
 <td><code>deps</code></td>
 <td>Source paths or <code>--module</code> flags</td>
 </tr>
@@ -99,8 +107,10 @@
 <ul>
 <li>Path: <code>.jog</code> file, directory with <code>jog.mod</code>, or <code>jog.mod</code></li>
 <li><code>--module name=dir</code> — map a <code>require</code>d module (repeatable)</li>
-<li><code>build</code>: <code>-o OUT</code>, <code>--keep-asm</code>, <code>--keep-c</code>, <code>--target wasm32-emscripten</code>, <code>--libdir</code> / <code>-L</code></li>
+<li><code>build</code>: <code>-o OUT</code>, <code>--keep-asm</code>, <code>--keep-c</code>, <code>--target wasm32-emscripten</code>, <code>--libdir</code> / <code>-L</code>, <code>--object</code></li>
 <li><code>check</code>: <code>--diag=json</code>, <code>--test</code></li>
+<li><code>deps --flags</code> — print <code>--module</code> flags for a tool or editor</li>
+<li><code>emit-object</code>: <code>-o OUT.a|OUT.o</code> for a library path; writes a sibling <code>OUT.symbols</code></li>
 </ul>
 <h2>Environment</h2>
 <table>
@@ -117,8 +127,16 @@
 <td>Compiler path for JogBuild / JogLSP</td>
 </tr>
 <tr>
+<td><code>JOG_BUILD</code></td>
+<td>JogBuild path for tools that want resolved <code>deps --flags</code></td>
+</tr>
+<tr>
 <td><code>JOG_CACHE</code></td>
 <td>JogBuild module cache</td>
+</tr>
+<tr>
+<td><code>JOG_INDEX</code></td>
+<td>JogBuild local package index root</td>
 </tr>
 <tr>
 <td><code>EMCC</code></td>
@@ -128,11 +146,13 @@
 <h2>Diagnostics</h2>
 <p>Text on stderr: <code>file:line:column: severity: message</code>.</p>
 <p><code>jog check --diag=json</code> prints JSON Lines on stdout with <code>file</code>, <code>line</code>, <code>column</code> (1-based bytes), <code>severity</code>, <code>message</code>.</p>
+<h2>Wasm note</h2>
+<p>On <code>--target wasm32-emscripten</code>, non-yielding <code>go</code> work can run today, but stackful coroutine suspension still waits on host support for Wasm stack-switching and/or JSPI. Until then, <code>yield</code> and channel park points panic on wasm instead of behaving like native.</p>
 <h2>Building from source</h2>
 <p>See <a href="../getting-started/">Getting started</a>. Branches: <a href="../links/">Links</a>.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

@@ -72,7 +72,7 @@ fn code(c: Color): i64 {
 }
 ```
 
-Enum payloads, lambdas, and `if` expressions are specified but **not yet** on v2.
+Enum payloads are still a gap on v2. Lambdas, defaults, embedding, tuple field access, and native structured-concurrency forms have landed on the current tip.
 
 ## Packages
 
@@ -123,7 +123,7 @@ fn maxOf<T: cmp.Ordered>(a: T, b: T): T {
 }
 ```
 
-Coroutines on v2 use `go(fn, arg)`, `yield()`, and `coro_drain()` (see compiler `examples/coro_yield.jog`). The older `scope` / `go { }` / `Chan` form is not yet on this tip.
+Coroutines on native v2 now include `scope`, `go { }`, `go(fn, arg)`, `Task.join()`, `Chan<T>`, and `select`. On `wasm32-emscripten`, non-yielding work runs today, but `yield` and channel park points still wait on Wasm stack-switching / JSPI support.
 
 ## Manifest
 
@@ -132,7 +132,7 @@ module hello
 root main.jog
 ```
 
-Optional lines: `version`, `kind`, `jog 0.2.0`, `require`, `export`, `link`, directory `source`. See [Modules](../modules/).
+Optional lines: `version`, `kind`, `jog 0.2.0`, `require`, `export`, `link`, directory `source`, and JogBuild `config` selectors. See [Modules](../modules/).
 
 ## Next
 

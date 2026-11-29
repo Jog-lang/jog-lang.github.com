@@ -100,15 +100,17 @@ fn maxOf<T: cmp.Ordered>(a: T, b: T): T {
 ## Coroutines
 
 ```jog
-fn worker(arg: *byte) {
-    yield()
-}
-
-fn main() {
-    go(worker, null)
-    coro_drain()
+fn answer(): i64 {
+    var v: i64 = 0
+    scope {
+        val task = go { 40 + 2 }
+        v = task.join()
+    }
+    return v
 }
 ```
+
+Native builds also support `Chan<T>` and `select`. On `wasm32-emscripten`, non-yielding `go` work is available today, but `yield` and channel park points still wait on stack-switching / JSPI support.
 
 ## C interop
 

@@ -17,7 +17,7 @@ Jog’s feature map for the Zig tip (`jog` 0.2.x-v2). Each page summarizes the d
 | Errors | partial | [errors](errors/) |
 | Contexts | usable | [contexts](contexts/) |
 | Memory | partial | [memory](memory/) |
-| Coroutines | partial (`go(fn,arg)`) | [coroutines](coroutines/) |
+| Coroutines | partial (native `scope` / `go` / `Chan`; wasm yield pending) | [coroutines](coroutines/) |
 | Comptime | partial | [comptime](comptime/) |
 | Platforms | partial | [platforms](platforms/) |
 | C interop | usable | [c-interop](c-interop/) |

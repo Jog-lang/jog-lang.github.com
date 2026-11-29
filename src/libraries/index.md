@@ -11,7 +11,7 @@ A Jog **library** is a module with `kind library` in its `jog.mod`. Libraries ha
 | Piece | Role |
 |---|---|
 | `kind library` | Module shape: packages + `export` lines, no entry point |
-| `.jogz` | Zip archive of the module source (and later, optionally, objects) |
+| `.jogz` | Zip archive of the module source (and optionally `obj/<target>/` objects) |
 | `require` | Dependency line in the consumer’s `jog.mod` (path to a folder or `.jogz`, or a cached version) |
 | `--module name=dir` | How the compiler sees a required module — JogBuild supplies these flags |
 

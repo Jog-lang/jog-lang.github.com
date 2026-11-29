@@ -23,14 +23,18 @@ usage: jog <command> [args]
 | `check` | Load and typecheck — **stops before lowering** |
 | `test` | Build+run `@test` in root-module `*.test.jog` |
 | `build` | Native or `--target wasm32-emscripten` executable |
+| `emit-object` | Native `.o` / `.a` for `@export` free functions |
+| `bindgen` | Generate editable Jog `extern` bindings from a C header |
 | `deps` | Source paths or `--module` flags |
 
 Common flags:
 
 - Path: `.jog` file, directory with `jog.mod`, or `jog.mod`
 - `--module name=dir` — map a `require`d module (repeatable)
-- `build`: `-o OUT`, `--keep-asm`, `--keep-c`, `--target wasm32-emscripten`, `--libdir` / `-L`
+- `build`: `-o OUT`, `--keep-asm`, `--keep-c`, `--target wasm32-emscripten`, `--libdir` / `-L`, `--object`
 - `check`: `--diag=json`, `--test`
+- `deps --flags` — print `--module` flags for a tool or editor
+- `emit-object`: `-o OUT.a|OUT.o` for a library path; writes a sibling `OUT.symbols`
 
 ## Environment
 
@@ -38,7 +42,9 @@ Common flags:
 |---|---|
 | `JOG_ROOT` | Folder containing `std/` and `core/` |
 | `JOG` | Compiler path for JogBuild / JogLSP |
+| `JOG_BUILD` | JogBuild path for tools that want resolved `deps --flags` |
 | `JOG_CACHE` | JogBuild module cache |
+| `JOG_INDEX` | JogBuild local package index root |
 | `EMCC` | Emscripten override |
 
 ## Diagnostics
@@ -46,6 +52,10 @@ Common flags:
 Text on stderr: `file:line:column: severity: message`.
 
 `jog check --diag=json` prints JSON Lines on stdout with `file`, `line`, `column` (1-based bytes), `severity`, `message`.
+
+## Wasm note
+
+On `--target wasm32-emscripten`, non-yielding `go` work can run today, but stackful coroutine suspension still waits on host support for Wasm stack-switching and/or JSPI. Until then, `yield` and channel park points panic on wasm instead of behaving like native.
 
 ## Building from source
 

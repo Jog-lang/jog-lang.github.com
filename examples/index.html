@@ -122,14 +122,15 @@ fn maxOf&lt;T: cmp.Ordered&gt;(a: T, b: T): T {
     return b
 }</code></pre>
 <h2>Coroutines</h2>
-<pre data-lang="jog" class="language-jog"><code class="language-jog">fn worker(arg: *byte) {
-    yield()
-}
-
-fn main() {
-    go(worker, null)
-    coro_drain()
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn answer(): i64 {
+    var v: i64 = 0
+    scope {
+        val task = go { 40 + 2 }
+        v = task.join()
+    }
+    return v
 }</code></pre>
+<p>Native builds also support <code>Chan&lt;T&gt;</code> and <code>select</code>. On <code>wasm32-emscripten</code>, non-yielding <code>go</code> work is available today, but <code>yield</code> and channel park points still wait on stack-switching / JSPI support.</p>
 <h2>C interop</h2>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">type c_int = i32
 
@@ -148,7 +149,7 @@ fn packsWork() with (t: testing.Testing) {
 <p>See <a href="../getting-started/">Getting started</a> and <a href="../tour/">Tour</a>.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

@@ -53,26 +53,26 @@
       </header>
       <article class="wiki-content">
         <h1>Coroutines</h1>
-<p>Stackful coroutines. On the Zig tip the working form is runtime-style:</p>
+<p>Stackful coroutines. On the Zig tip, native builds support both the older runtime-style entry points and the newer structured forms:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn answer(): i64 {
+    var v: i64 = 0
+    scope {
+        val task = go { 40 + 2 }
+        v = task.join()
+    }
+    return v
+}</code></pre>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">fn worker(arg: *byte) {
     print(&quot;w1\n&quot;)
     yield()
     print(&quot;w2\n&quot;)
-}
-
-fn main() {
-    go(worker, null)
-    coro_drain()
 }</code></pre>
-<p>See also <code>dispatcher_single()</code> / multi-worker examples under JogCompiler <code>examples/coro_*.jog</code>.</p>
-<h2>Not yet on v2</h2>
-<ul>
-<li><code>scope { }</code> / <code>go { … }</code> / <code>go with (alloc) { … }</code></li>
-<li><code>Chan&lt;T&gt;</code> / <code>select</code></li>
-</ul>
+<p>You can also use <code>go(fn, arg)</code>, <code>coro_drain()</code>, <code>Chan&lt;T&gt;</code>, and <code>select</code> on native targets. See <a href="../../tour/">Tour</a> for the surface summary.</p>
+<h2>Wasm note</h2>
+<p>On <code>--target wasm32-emscripten</code>, non-yielding <code>go</code> work is available today, but <code>yield</code> and channel park points still panic until the runtime can use Wasm stack-switching and/or JSPI.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>
