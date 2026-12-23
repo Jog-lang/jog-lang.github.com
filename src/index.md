@@ -10,6 +10,8 @@ The product compiler is the Zig-hosted **`jog`** (`jog` 0.2.x-v2) on JogCompiler
 
 This site is the public user wiki for an **early preview**. Expect rough edges; guides describe what the Zig tip actually compiles. Older C seed (`seed`) and self-hosted Jog (`develop-jogc`) trees are archives only.
 
+Recent public-doc refreshes cover native structured coroutines (`scope`, `go`, `Chan`, `select`), JogBuild package-index / `get` / config / object slices, `emit-object` / `bindgen`, and current browser SDL caveats.
+
 ## Start here
 
 - [Getting started](getting-started/) — build `jog` with Zig from `develop`

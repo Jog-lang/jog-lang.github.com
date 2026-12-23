@@ -146,7 +146,7 @@ module hello
 root main.jog
 ```
 
-Optional lines: `version`, `kind`, `jog 0.2.0`, `require`, `export`, `link`, directory `source`. See [Modules](../modules/).
+Optional lines: `version`, `kind`, `jog 0.2.0`, `require`, `export`, `link`, directory `source`, and JogBuild `config` selectors. See [Modules](../modules/).
 
 ## Next
 

@@ -34,6 +34,8 @@ Common flags:
 - `build`: `-o OUT`, `--keep-asm`, `--keep-c`, `--race`, `--object PATH`, `--target wasm32-emscripten`, `--libdir` / `-L`
 - `test`: `--all`, `--fuzz NAME`, `--fuzz-iters N`, `--fuzz-seed N` (coverage-guided mutation)
 - `check`: `--diag=json`, `--test`
+- `deps --flags` — print `--module` flags for a tool or editor
+- `emit-object`: `-o OUT.a|OUT.o` for a library path; writes a sibling `OUT.symbols`
 
 ## Environment
 
@@ -51,6 +53,10 @@ Common flags:
 Text on stderr: `file:line:column: severity: message`.
 
 `jog check --diag=json` prints JSON Lines on stdout with `file`, `line`, `column` (1-based bytes), `severity`, `message`.
+
+## Wasm note
+
+On `--target wasm32-emscripten`, non-yielding `go` work can run today, but stackful coroutine suspension still waits on host support for Wasm stack-switching and/or JSPI. Until then, `yield` and channel park points panic on wasm instead of behaving like native.
 
 ## Building from source
 

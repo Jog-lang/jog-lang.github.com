@@ -1,6 +1,8 @@
 # Jog wiki
 
-Public user wiki for **Jog** — the early preview language and toolchain (`jog 0.0.1`).
+Public user wiki for **Jog** — the current early preview language and toolchain for the Zig-hosted `jog` 0.2.x-v2 line.
+
+Live site: <https://jog-lang.github.io/>
 
 ## Editing
 
@@ -20,6 +22,7 @@ That script renders `src/**/*.md` to HTML, copies site assets, and leaves the pu
 
 ## Links
 
+- Public wiki: https://jog-lang.github.io/
 - Organization: https://github.com/Jog-lang
 - Compiler: https://github.com/Jog-lang/JogCompiler
 - Build tool: https://github.com/Jog-lang/JogBuild

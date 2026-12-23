@@ -45,6 +45,8 @@ source types.jog
 | `require <module> <path-or-version>` | Dependency |
 | `export <package path>` | Library only |
 | `link` / `libdir` (+ `.linux` / `.windows` / …) | Native libraries |
+| `config <name>...` | Declared build configurations for JogBuild |
+| `link.<config>` / `libdir.<config>` | Apply only under `jog-build --config <name>` |
 | `targets <os>...` | `expect`/`actual` coverage |
 
 A bare `module name` with no `root`/`source` defaults to `{name}.jog`.
@@ -54,6 +56,12 @@ The compiler never follows `require` paths by itself. Pass `--module name=dir` (
 ## `.jogz`
 
 A distributed library is a `.jogz` zip of module source. JogBuild unpacks archives into a cache and points `jog` at source folders. The compiler only reads folders.
+
+Current packaging slices:
+
+- `jog-build publish` writes a local package index
+- `jog-build get` fetches into the cache `dl/` area and records remote lock metadata
+- archives may include `obj/<target>/` for prebuilt native objects, which JogBuild forwards to the v2 compiler as `--object`
 
 ## Layout sketch
 

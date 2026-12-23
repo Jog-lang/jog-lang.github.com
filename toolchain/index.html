@@ -110,6 +110,8 @@
 <li><code>build</code>: <code>-o OUT</code>, <code>--keep-asm</code>, <code>--keep-c</code>, <code>--race</code>, <code>--object PATH</code>, <code>--target wasm32-emscripten</code>, <code>--libdir</code> / <code>-L</code></li>
 <li><code>test</code>: <code>--all</code>, <code>--fuzz NAME</code>, <code>--fuzz-iters N</code>, <code>--fuzz-seed N</code> (coverage-guided mutation)</li>
 <li><code>check</code>: <code>--diag=json</code>, <code>--test</code></li>
+<li><code>deps --flags</code> — print <code>--module</code> flags for a tool or editor</li>
+<li><code>emit-object</code>: <code>-o OUT.a|OUT.o</code> for a library path; writes a sibling <code>OUT.symbols</code></li>
 </ul>
 <h2>Environment</h2>
 <table>
@@ -145,6 +147,8 @@
 <h2>Diagnostics</h2>
 <p>Text on stderr: <code>file:line:column: severity: message</code>.</p>
 <p><code>jog check --diag=json</code> prints JSON Lines on stdout with <code>file</code>, <code>line</code>, <code>column</code> (1-based bytes), <code>severity</code>, <code>message</code>.</p>
+<h2>Wasm note</h2>
+<p>On <code>--target wasm32-emscripten</code>, non-yielding <code>go</code> work can run today, but stackful coroutine suspension still waits on host support for Wasm stack-switching and/or JSPI. Until then, <code>yield</code> and channel park points panic on wasm instead of behaving like native.</p>
 <h2>Building from source</h2>
 <p>See <a href="../getting-started/">Getting started</a>. Branches: <a href="../links/">Links</a>.</p>
       </article>
