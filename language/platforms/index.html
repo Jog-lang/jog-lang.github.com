@@ -49,17 +49,17 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Platforms</h1>
-        
+        <p class="status-row"><span class="badge badge-works-in-v1">works in V1</span></p>
       </header>
       <article class="wiki-content">
         <h1>Platforms</h1>
 <p><code>expect fn</code> in a core file; <code>actual fn</code> in <code>*.windows.jog</code> / <code>*.linux.jog</code> / <code>*.macos.jog</code> / <code>*.posix.jog</code>.</p>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">expect fn platform_name(): str</code></pre>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">actual fn platform_name(): str = &quot;posix&quot;</code></pre>
-<p><code>jog.mod</code> may list <code>targets windows linux macos</code> for coverage. Prefer comparing <code>.len</code> (or bytes) until <code>str ==</code> is solid.</p>
+<p><code>jog.mod</code> may list <code>targets windows linux macos</code> for coverage. The example suite tests <code>platform_name().len == 5</code>.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

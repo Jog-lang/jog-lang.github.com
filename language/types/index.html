@@ -49,25 +49,37 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Types</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Types</h1>
-<p>Scalars, views, arrays, pointers, options, tuples, distinct types, plain enums — with limits around payloads, <code>str ==</code>, and some casts.</p>
+<p>Scalars, views, arrays, pointers, options, tuples, distinct types, plain enums — with limits around <code>when</code> patterns, function-call optionals, and some casts.</p>
 <ul>
 <li>Integers never convert implicitly: use <code>as</code>.</li>
-<li><code>str</code> is a read-only byte view (<code>.ptr</code>, <code>.len</code>). Prefer <code>s.ptr[i]</code> for bytes.</li>
-<li><code>*T?</code> optional pointers: <code>!!</code>, <code>?:</code> (safe-call <code>?.</code> still limited).</li>
+<li><code>str</code> is a read-only byte view (<code>.ptr</code>, <code>.len</code>); <code>str ==</code> compares content.</li>
+<li><code>*T?</code> optional pointers: <code>!!</code>, <code>?:</code>. Field paths with <code>!!</code> are tested (e.g. <code>head.next!!.value</code>); <code>Some(x)</code> / <code>None</code> arms in <code>when</code> are not on this tip.</li>
 <li>Distinct types: <code>type Celsius: f64</code> — convert with <code>as</code>.</li>
-<li>Plain enums work with <code>when</code>. <strong>Enum payloads are not yet parsed.</strong></li>
+<li>Plain enums work with <code>when</code>. <strong>Enum payloads work too</strong>, with destructuring in the arm:</li>
 </ul>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">enum Shape {
+    Circle(r: f64)
+    Empty
+}
+
+fn area(s: Shape): f64 {
+    return when s {
+        Circle(r) -&gt; 3.0 * r * r
+        Empty -&gt; 0.0
+    }
+}</code></pre>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">fn widen(a: i32): i64 = a as i64
 
 type Celsius: f64
 fn warm(c: Celsius): bool = c as f64 &gt; 20.0</code></pre>
+<p><code>when</code> takes enum arms plus <code>else</code>; integer / string / range / <code>is</code> arms are gaps on this tip.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

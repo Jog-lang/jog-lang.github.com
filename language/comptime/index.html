@@ -49,15 +49,17 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Comptime</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Comptime</h1>
-<p><code>size(T)</code> and <code>align(T)</code> are compile-time builtins. <code>@test</code> marks test functions.</p>
-<p>User-defined <code>@Annotation</code> codegen and rich reflection remain after the current tip.</p>
+<p><code>size(T)</code> and <code>align(T)</code> are compile-time builtins:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn layout(): usize = size(Point) + align(Point)</code></pre>
+<p><code>@test</code> marks test functions; <code>expect fn</code> / <code>actual fn</code> give per-platform coverage (see <a href="../platforms/">Platforms</a>).</p>
+<p>Design status: layout builtins and test selection work; <code>typeInfo</code> reflection is on the roadmap (no public API yet). User-defined <code>@Annotation</code> codegen stays after the current tip.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

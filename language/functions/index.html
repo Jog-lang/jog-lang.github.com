@@ -49,7 +49,7 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Functions</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Functions</h1>
@@ -63,15 +63,30 @@ fn divmod(a: i64, b: i64): (i64, i64) {
     return a / b, a % b
 }</code></pre>
 <p>Packs: <code>fn sum(...i64: xs): i64</code>.</p>
-<h2>Not yet on v2</h2>
+<h2>Lambdas</h2>
+<p>Function values, expression / block bodies, and trailing lambdas:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn apply(x: i64, f: (i64) -&gt; i64): i64 = f(x)
+
+fn lambdas(): i64 {
+    val double = (x: i64) -&gt; { x * 2 }
+    val inc = (x: i64): i64 -&gt; x + 1
+    var sum: i64 = 0
+    repeat(3) { i -&gt; sum += i }
+    repeat(2) { sum += it }
+    twiceDo { sum += 100 }
+    return apply(5, double) + apply(5, inc) + sum + apply(1) { it * 7 }
+}</code></pre>
+<h2>Named and default arguments</h2>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn connect(host: str, port: i64 = 80, retries: i64 = 3): i64 = port + retries</code></pre>
+<p><code>connect(&quot;db&quot;)</code> fills the defaults; <code>connect(&quot;db&quot;, 8080)</code> overrides <code>port</code> positionally; <code>connect(host: &quot;db&quot;, retries: 0)</code> names the rest.</p>
+<h2>Gaps on this build</h2>
 <ul>
-<li>Lambdas / function values / trailing lambdas</li>
-<li>Default and some named-argument forms</li>
-<li><code>if</code> / <code>when</code> as arbitrary expressions in all positions</li>
+<li><code>sum += f(x)</code> where <code>f</code> is a lambda value fails with <code>assignment type mismatch</code>; write <code>sum = sum + f(x)</code>.</li>
+<li>Function values do not escape yet — a lambda cannot be stored in a field and called later.</li>
 </ul>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

@@ -49,11 +49,14 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Contexts</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Contexts</h1>
-<p>Implicit parameters matched by type. Allocators are the main example.</p>
+<p>A context is a parameter the caller does not write. The function declares it, and the compiler finds a value of the right <strong>type</strong> in the caller&#x27;s scope — then passes it behind the scenes, like a hidden argument.</p>
+<p>That keeps a signature honest about what a function needs without threading an allocator through every layer of code. Allocation is the main use: code that allocates declares <code>with (a: mem.Allocator)</code>, and each caller decides which allocator runs, without the signature changing.</p>
+<h2>Declaring a context</h2>
+<p>Put <code>with (name: Type)</code> after the parameter list. The name is an ordinary value of that type for the rest of the body.</p>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">import std.mem
 
 fn copyText(s: str): str with (a: mem.Allocator) {
@@ -61,17 +64,99 @@ fn copyText(s: str): str with (a: mem.Allocator) {
     if err != null {
         panic(&quot;out of memory&quot;)
     }
-    return raw
-}
-
-fn demo(): usize {
-    val s = copyText(&quot;abc&quot;) with (mem.heap())
-    return s.len
+    for i in 0 as usize..s.len {
+        raw.ptr[i] = s.ptr[i]
+    }
+    return raw                         // bytes converts to str (const bytes)
 }</code></pre>
-<p>Provide contexts with <code>with (value) { … }</code>, <code>context name = value</code>, or <code>call(…) with (value)</code>.</p>
+<p><code>a.alloc</code> returns the block and an error, so the two have to be destructured. The loop copies the bytes because <code>bytes</code> is a raw buffer: <code>raw.ptr[i] = s.ptr[i]</code> moves one <code>u8</code> at a time. Returning <code>raw</code> converts the block to a <code>str</code> without copying, which is why the caller owns it.</p>
+<p><code>mem.Allocator</code> is an interface with <code>alloc(size, align)</code>, <code>resize(b, size)</code> and <code>free(b)</code>. A type needs those methods to be usable as a context value.</p>
+<h2>Providing a context</h2>
+<p>Three ways, in order of how often they are the right choice.</p>
+<p><strong>A <code>with (value) { … }</code> block</strong> — everything inside sees that value as its <code>Allocator</code>.</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">// A `with (value)` block provides a context to everything inside it.
+fn heapBlock(): usize {
+    var n: usize = 0
+    with (mem.heap()) {
+        val s = copyText(&quot;hey&quot;)
+        n = s.len
+        var block = bytes()
+        block.ptr = s.ptr as *u8
+        block.len = s.len
+        mem.heap().free(block)
+    }
+    return n
+}</code></pre>
+<p><code>copyText</code> is called with no allocator argument — the block supplies it. The same block also lets the free happen without repeating the allocator, since <code>mem.heap()</code> is in scope either way.</p>
+<p><strong>A per-call <code>with (value)</code></strong> — one call, nothing else.</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">// A context can also be given at a single call.
+fn explicitDemo(): usize {
+    val s = copyText(&quot;abc&quot;) with (mem.heap())
+    val n = s.len
+    var block = bytes()
+    block.ptr = s.ptr as *u8
+    block.len = s.len
+    mem.heap().free(block)
+    return n
+}</code></pre>
+<p>This is the form to reach for at a boundary — <code>main</code>, a test, a callback — where you want the choice visible but not scoped.</p>
+<p><strong>A function&#x27;s own context flows down.</strong> If <code>heapBlock</code> had declared <code>with (a: mem.Allocator)</code>, the <code>copyText</code> call inside it would inherit that <code>a</code> without any <code>with</code>. That is why private helpers rarely declare an allocator twice.</p>
+<h2>Arenas</h2>
+<p>An arena satisfies <code>Allocator</code> and hands out blocks from one slab; <code>free</code> does nothing and <code>release</code> drops the whole slab at once. That is the right shape for a job with many small allocations and one exit.</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">import std.arena
+
+// An arena is an Allocator too: free is a no-op, release drops everything.
+fn arenaDemo(): usize {
+    var ar = arena.init(0)
+    defer ar.release()
+    var n: usize = 0
+    with (&amp;ar) {
+        val (b, err) = ar.alloc(16, 1)
+        if err != null {
+            return 0
+        }
+        n = b.len
+    }
+    return n
+}</code></pre>
+<p><code>defer ar.release()</code> is a method call, which is the form <code>defer</code> supports here. The <code>with (&amp;ar)</code> block makes <code>&amp;ar</code> the ambient allocator, so a callee that declares <code>with (a: mem.Allocator)</code> picks the arena up without being told.</p>
+<h2>How resolution works</h2>
+<p>The language-level rules, which the implementation is still catching up on:</p>
+<ul>
+<li><strong>By type.</strong> The value in scope whose type satisfies the declared context type is passed. Two <code>Allocator</code>s in the same scope make the call ambiguous rather than picking one.</li>
+<li><strong>Innermost wins.</strong> A <code>with</code> block nearer the call shadows one further out.</li>
+<li><strong>Down, not up.</strong> A function&#x27;s context parameters are available to the calls it makes; a callee cannot push a context back to its caller.</li>
+<li><strong>Inference for private code.</strong> Public functions must declare their contexts, because callers need to know what they will be asked for. Private functions and lambdas may let the compiler infer them.</li>
+</ul>
+<p>These are specified but not all enforced on this build — in particular, ambiguity is not always reported.</p>
+<h2>What is missing on this build</h2>
+<p><strong><code>context name = value</code> does not build.</strong> The binding form is specified and looks like this:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn bindingDemo(): usize {
+    context heap = mem.heap()          // not lowered yet
+    return needsAlloc()
+}</code></pre>
+<p>The compiler rejects it with <code>unknown name &#x27;context&#x27;</code> at lowering. Use a <code>with (value) { … }</code> block, or pass at the call.</p>
+<p><strong><code>main</code> does not get the runtime defaults.</strong> The design says <code>main</code> starts with an allocator, an error allocator, a scope and a logger. On this build it does not, so allocating code called from <code>main</code> fails with <code>lowerFn body fail main: UnknownName</code> unless the call says so:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn main() {
+    val s = copyText(&quot;abc&quot;) with (mem.heap())
+    print(s)
+    go with (mem.heap()) {
+        // a coroutine needs an allocator for its stack
+    }
+}</code></pre>
+<p>Write <code>with (mem.heap())</code> explicitly in <code>main</code>, and <code>go with (mem.heap()) { … }</code> for a coroutine there.</p>
+<p><strong><code>error?</code> results do not survive a call.</strong> A function with a <code>with</code> clause that returns <code>error?</code>, single or in a tuple, arrives at the caller as <code>null</code> on the failure path; <code>errdefer</code> still fires inside the callee. Return a concrete optional pointer to a sentinel instead — see <a href="../errors/">Errors</a>.</p>
+<h2>Std containers</h2>
+<p>Std containers take the allocator as a context on the methods that allocate, never as a field. A <code>list.List&lt;T&gt;</code> has a zero value of &quot;empty&quot; that needs no allocation; the first <code>push</code> is what asks for an <code>Allocator</code>. So a function that builds and returns a container declares <code>with (a: mem.Allocator)</code> once, and every <code>push</code> / <code>append</code> / <code>free</code> below it uses that same value. <code>get</code>, <code>len</code> and iteration never allocate, and take nothing.</p>
+<h2>See also</h2>
+<ul>
+<li><a href="../errors/">Errors</a> — sentinels, <code>defer</code>, <code>errdefer</code></li>
+<li><a href="../memory/">Memory</a> — what an allocator has to provide</li>
+<li><a href="../coroutines/">Coroutines</a> — <code>go with (alloc)</code> and context inheritance</li>
+</ul>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

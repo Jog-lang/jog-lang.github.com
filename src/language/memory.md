@@ -1,10 +1,11 @@
 ---
 title: Memory
+status: partial
 ---
 
 # Memory
 
-Manual allocation through `mem.Allocator`. Containers take the allocator as a context on allocating methods.
+Manual allocation through `mem.Allocator`. Containers take the allocator as a context on allocating methods — see [Contexts](../contexts/).
 
 ```jog
 import std.mem
@@ -21,4 +22,4 @@ fn block(): usize {
 
 Spec helpers like free-standing `new` / `alloc` sugar are not all present — call allocator methods.
 
-**Caveat:** `defer` has been observed to segfault in some programs on this tip; prefer explicit frees in hot smoke paths until this tip stabilizes.
+**Caveat:** `defer f(args)` where `f` is a free function **segfaults** on this tip; `defer method()` (for example `defer ar.release()`) works. Use method-form `defer` or explicit frees in smoke paths.

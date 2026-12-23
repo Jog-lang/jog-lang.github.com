@@ -49,7 +49,7 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Structs</h1>
-        
+        <p class="status-row"><span class="badge badge-works-in-v1">works in V1</span></p>
       </header>
       <article class="wiki-content">
         <h1>Structs</h1>
@@ -65,14 +65,36 @@ fn *Point.move(dx: i64, dy: i64) {
     self.x += dx
     self.y += dy
 }</code></pre>
-<h2>Not yet on v2</h2>
-<ul>
-<li>Struct embedding (<code>struct Player { Entity … }</code>)</li>
-<li>Field assign through a <code>val p = &amp;c; p.field = …</code> in some cases — mutate via <code>*T</code> methods or the local binding</li>
-</ul>
+<h2>Embedding</h2>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">struct Entity {
+    id: i64
+}
+
+fn Entity.describe(): i64 = self.id * 10
+
+struct Player {
+    Entity
+    hp: i64
+}
+
+fn promoted(): i64 {
+    var p = Player()
+    p.id = 7
+    p.hp = 9
+    return p.id + p.describe() + p.hp
+}</code></pre>
+<p><code>p.id</code> reads and writes the promoted field directly. On this tip, build the value with the zero value plus promoted-field assignment; a struct literal that names the embedded field does not lower yet.</p>
+<h2>Pointers</h2>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn pointers(): i64 {
+    var c = Counter()
+    hit(&amp;c)
+    hit(&amp;c)
+    return c.hits
+}</code></pre>
+<p>Mutate through <code>*T</code> receiver methods; assigning a field through a <code>val p = &amp;c</code> handle is limited on this tip.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

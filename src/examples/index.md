@@ -82,9 +82,36 @@ fn copyText(s: str): str with (a: mem.Allocator) {
     if err != null {
         panic("out of memory")
     }
+    for i in 0 as usize..s.len {
+        raw.ptr[i] = s.ptr[i]
+    }
     return raw
 }
 ```
+
+Provide an allocator with a `with` block, and per-call: `copyText("abc") with (mem.heap())`.
+
+An `Arena` is an allocator too; `release` drops everything:
+
+```jog
+import std.arena
+
+fn arenaDemo(): usize {
+    var ar = arena.init(0)
+    defer ar.release()
+    var n: usize = 0
+    with (&ar) {
+        val (b, err) = ar.alloc(16, 1)
+        if err != null {
+            return 0
+        }
+        n = b.len
+    }
+    return n
+}
+```
+
+See [Contexts](../language/contexts/).
 
 ## Generics
 
@@ -100,26 +127,97 @@ fn maxOf<T: cmp.Ordered>(a: T, b: T): T {
 ## Coroutines
 
 ```jog
+import std.mem
+
 fn worker(arg: *byte) {
+    print("w1\n")
     yield()
+    print("w2\n")
 }
 
-fn main() {
+fn runWorkers() {
     go(worker, null)
     coro_drain()
 }
 ```
 
+`scope` waits for every child before it returns:
+
+```jog
+var ran: i64 = 0
+
+fn scopeDemo(): i64 {
+    ran = 0
+    scope {
+        go with (mem.heap()) {
+            ran = 1
+        }
+    }
+    return ran
+}
+```
+
+`select` runs one arm — `timeout(ms)` and `default` work on this tip; channel send/recv handoff is not dependable yet, so no channel pipeline is shown here (see [Coroutines](../language/coroutines/)):
+
+```jog
+fn selectTimeout(): i64 {
+    var got: i64 = 0
+    scope {
+        select {
+            timeout(1) { got = 99 }
+        }
+    }
+    return got
+}
+```
+
+## Lambdas
+
+```jog
+fn apply(x: i64, f: (i64) -> i64): i64 = f(x)
+
+fn repeat(n: i64, body: (i64) -> ()) {
+    for i in 0..n {
+        body(i)
+    }
+}
+
+fn twiceDo(body: () -> ()) {
+    body()
+    body()
+}
+
+fn lambdas(): i64 {
+    val double = (x: i64) -> { x * 2 }
+    val inc = (x: i64): i64 -> x + 1
+    var sum: i64 = 0
+    repeat(3) { i -> sum += i }
+    repeat(2) { sum += it }
+    twiceDo { sum += 100 }
+    return apply(5, double) + apply(5, inc) + sum + apply(1) { it * 7 }
+}
+
+fn connect(host: str, port: i64 = 80, retries: i64 = 3): i64 = port + retries
+```
+
+A call whose final argument is a lambda can put it outside the parentheses (`apply(1) { it * 7 }`); `it` names the single parameter.
+
 ## C interop
 
 ```jog
 type c_int = i32
+type c_char = i8
 
 extern {
     fn abs(n: c_int): c_int
+    fn puts(s: *const c_char): c_int
 }
 
 fn cAbs(n: i32): i32 = abs(n)
+
+fn cHello() {
+    val _ = puts(c"hello from C")
+}
 ```
 
 ## Tests

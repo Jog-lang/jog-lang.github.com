@@ -30,7 +30,7 @@ API docs live **in-module** (comments on public `sdl.*` declarations). The offic
 
 ## Short window example
 
-Copied from JogSDL `examples/window/main.jog` (not re-checked here — this environment has no v2 `jog`).
+Copied from JogSDL `examples/window/main.jog`.
 
 ```jog
 import jog_sdl.sdl

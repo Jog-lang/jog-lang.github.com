@@ -112,8 +112,29 @@ fn copyText(s: str): str with (a: mem.Allocator) {
     if err != null {
         panic(&quot;out of memory&quot;)
     }
+    for i in 0 as usize..s.len {
+        raw.ptr[i] = s.ptr[i]
+    }
     return raw
 }</code></pre>
+<p>Provide an allocator with a <code>with</code> block, and per-call: <code>copyText(&quot;abc&quot;) with (mem.heap())</code>.</p>
+<p>An <code>Arena</code> is an allocator too; <code>release</code> drops everything:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">import std.arena
+
+fn arenaDemo(): usize {
+    var ar = arena.init(0)
+    defer ar.release()
+    var n: usize = 0
+    with (&amp;ar) {
+        val (b, err) = ar.alloc(16, 1)
+        if err != null {
+            return 0
+        }
+        n = b.len
+    }
+    return n
+}</code></pre>
+<p>See <a href="../language/contexts/">Contexts</a>.</p>
 <h2>Generics</h2>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">import std.cmp
 
@@ -122,22 +143,80 @@ fn maxOf&lt;T: cmp.Ordered&gt;(a: T, b: T): T {
     return b
 }</code></pre>
 <h2>Coroutines</h2>
-<pre data-lang="jog" class="language-jog"><code class="language-jog">fn worker(arg: *byte) {
+<pre data-lang="jog" class="language-jog"><code class="language-jog">import std.mem
+
+fn worker(arg: *byte) {
+    print(&quot;w1\n&quot;)
     yield()
+    print(&quot;w2\n&quot;)
 }
 
-fn main() {
+fn runWorkers() {
     go(worker, null)
     coro_drain()
 }</code></pre>
+<p><code>scope</code> waits for every child before it returns:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">var ran: i64 = 0
+
+fn scopeDemo(): i64 {
+    ran = 0
+    scope {
+        go with (mem.heap()) {
+            ran = 1
+        }
+    }
+    return ran
+}</code></pre>
+<p><code>select</code> runs one arm — <code>timeout(ms)</code> and <code>default</code> work on this tip; channel send/recv handoff is not dependable yet, so no channel pipeline is shown here (see <a href="../language/coroutines/">Coroutines</a>):</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn selectTimeout(): i64 {
+    var got: i64 = 0
+    scope {
+        select {
+            timeout(1) { got = 99 }
+        }
+    }
+    return got
+}</code></pre>
+<h2>Lambdas</h2>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn apply(x: i64, f: (i64) -&gt; i64): i64 = f(x)
+
+fn repeat(n: i64, body: (i64) -&gt; ()) {
+    for i in 0..n {
+        body(i)
+    }
+}
+
+fn twiceDo(body: () -&gt; ()) {
+    body()
+    body()
+}
+
+fn lambdas(): i64 {
+    val double = (x: i64) -&gt; { x * 2 }
+    val inc = (x: i64): i64 -&gt; x + 1
+    var sum: i64 = 0
+    repeat(3) { i -&gt; sum += i }
+    repeat(2) { sum += it }
+    twiceDo { sum += 100 }
+    return apply(5, double) + apply(5, inc) + sum + apply(1) { it * 7 }
+}
+
+fn connect(host: str, port: i64 = 80, retries: i64 = 3): i64 = port + retries</code></pre>
+<p>A call whose final argument is a lambda can put it outside the parentheses (<code>apply(1) { it * 7 }</code>); <code>it</code> names the single parameter.</p>
 <h2>C interop</h2>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">type c_int = i32
+type c_char = i8
 
 extern {
     fn abs(n: c_int): c_int
+    fn puts(s: *const c_char): c_int
 }
 
-fn cAbs(n: i32): i32 = abs(n)</code></pre>
+fn cAbs(n: i32): i32 = abs(n)
+
+fn cHello() {
+    val _ = puts(c&quot;hello from C&quot;)
+}</code></pre>
 <h2>Tests</h2>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">import std.testing
 
@@ -148,7 +227,7 @@ fn packsWork() with (t: testing.Testing) {
 <p>See <a href="../getting-started/">Getting started</a> and <a href="../tour/">Tour</a>.</p>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

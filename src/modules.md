@@ -8,7 +8,7 @@ title: Modules
 
 - A **package** is one folder of `.jog` files (or the module root’s listed sources). It is the unit of namespacing and imports.
 - A **module** is a project: a tree of packages with one `jog.mod` at the root.
-- Import paths are dot-separated: `import std.list`, `import std.mem as m` (when aliases bind). Circular imports are errors.
+- Import paths are dot-separated: `import std.list`, or alias with `import std.mem as m`. Circular imports are errors.
 
 The entry point is `fn main()` in the **root package**. `*.test.jog` files load only under `jog test`.
 

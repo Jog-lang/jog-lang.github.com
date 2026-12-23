@@ -53,7 +53,7 @@
       </header>
       <article class="wiki-content">
         <h1>Getting started</h1>
-<p>Jog’s product compiler is Zig-hosted <strong><code>jog</code></strong> (<code>jog</code> 0.2.x-v2) on <a href="https://github.com/Jog-lang/JogCompiler">JogCompiler</a> branch <strong><code>develop</code></strong> (alias <strong><code>v2</code></strong>). Branches <code>seed</code> (C stage-0) and <code>develop-jogc</code> (pre-cut self-hosted Jog) are archives only.</p>
+<p>Jog’s product compiler is Zig-hosted <strong><code>jog</code></strong> (<code>jog</code> 0.2.x-v2) on <a href="https://github.com/Jog-lang/JogCompiler">JogCompiler</a> branch <strong><code>develop</code></strong> (<code>v2</code> is a deprecated alias of <code>develop</code>). Branches <code>seed</code> (C stage-0) and <code>develop-jogc</code> (pre-cut self-hosted Jog) are archives only.</p>
 <h2>Prerequisites</h2>
 <ul>
 <li>Linux x86-64 or Windows x86-64</li>
@@ -67,8 +67,9 @@ git checkout develop
 zig build
 ./zig-out/bin/jog version
 ./zig-out/bin/jog roots</code></pre>
+<p>On a host without the distro <code>clang-devel</code> / <code>libclang-dev</code> package (unversioned <code>libclang.so</code>), <code>zig build</code> fails only on the separate <code>jog-bindgen</code> tool — build with <code>zig build -Dbindgen=false</code> instead.</p>
 <p>Put <code>./zig-out/bin/jog</code> on your <code>PATH</code>, or set <code>JOG</code> to its full path. Std and core must be discoverable: either leave them next to the binary layout, or set <code>JOG_ROOT</code> to the checkout (the folder that contains <code>std/</code> and <code>core/</code>). Confirm with <code>jog roots</code>.</p>
-<p>You should see a line like <code>jog 0.2.12-v2 (zig host, …)</code>.</p>
+<p>You should see a line like <code>jog 0.2.15-v2 (zig host, …)</code>.</p>
 <h2>Hello module</h2>
 <p><code>jog.mod</code></p>
 <pre><code>module hello
@@ -81,7 +82,7 @@ root main.jog</code></pre>
 <pre><code>jog check .
 jog build . -o out/hello
 ./out/hello</code></pre>
-<p>Builtin <code>print</code> writes bytes (add your own newline). <code>import std.io</code> is not reliable on this tip yet — see <a href="../std/">Std</a>. Add <code>out/</code> to <code>.gitignore</code>.</p>
+<p>Builtin <code>print</code> writes bytes (add your own newline); <code>import std.io</code> also works — see <a href="../std/">Std</a>. Add <code>out/</code> to <code>.gitignore</code>.</p>
 <p>Try a compiler example after the build:</p>
 <pre><code>jog build examples/hello.jog -o out/hello
 ./out/hello</code></pre>
@@ -106,7 +107,7 @@ fn adds() with (t: testing.Testing) {
 </ul>
       </article>
       <footer class="wiki-footer">
-        <p>Jog 0.0.1 · early preview</p>
+        <p>Jog 0.2.x-v2 · early preview</p>
       </footer>
     </main>
   </div>

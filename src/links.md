@@ -20,7 +20,7 @@ Public Jog repositories under [github.com/Jog-lang](https://github.com/Jog-lang)
 | Branch | What it is |
 |---|---|
 | [`develop`](https://github.com/Jog-lang/JogCompiler/tree/develop) | **Product** — Zig-hosted `jog` tip |
-| [`v2`](https://github.com/Jog-lang/JogCompiler/tree/v2) | Tracking alias of the Zig tip |
+| [`v2`](https://github.com/Jog-lang/JogCompiler/tree/v2) | Deprecated alias of `develop` |
 | [`seed`](https://github.com/Jog-lang/JogCompiler/tree/seed) | Archive — C stage-0 `jog` |
 | [`develop-jogc`](https://github.com/Jog-lang/JogCompiler/tree/develop-jogc) | Archive — pre-cut self-hosted Jog `jogc` |
 
