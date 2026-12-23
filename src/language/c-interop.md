@@ -1,5 +1,6 @@
 ---
 title: C interop
+status: works-in-v1
 ---
 
 # C interop

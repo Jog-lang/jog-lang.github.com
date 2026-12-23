@@ -53,7 +53,7 @@
       </header>
       <article class="wiki-content">
         <h1>Toolchain</h1>
-<p>JogCompiler’s product binary is Zig-hosted <strong><code>jog</code></strong> on branch <strong><code>develop</code></strong> (<code>v2</code> alias). It typechecks, lowers to IR, and either emits native asm (linked with <code>zig cc</code>) or C for Emscripten.</p>
+<p>JogCompiler’s product binary is Zig-hosted <strong><code>jog</code></strong> on branch <strong><code>develop</code></strong> (<code>v2</code> is a deprecated alias of <code>develop</code>). It typechecks, lowers to IR, and either emits native asm (linked with <code>zig cc</code>) or C for Emscripten.</p>
 <p>Archives: <code>seed</code> (C <code>jog</code>), <code>develop-jogc</code> (self-hosted <code>jogc</code>). Same command <em>names</em> where they overlap, but day-to-day docs target the Zig tip only.</p>
 <h2>Commands</h2>
 <pre><code>usage: jog &lt;command&gt; [args]</code></pre>
@@ -84,7 +84,7 @@
 </tr>
 <tr>
 <td><code>test</code></td>
-<td>Build+run <code>@test</code> in root-module <code>*.test.jog</code></td>
+<td>Build+run <code>@test</code> / <code>@fuzz</code> corpus in root-module <code>*.test.jog</code> (see flags)</td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -92,11 +92,11 @@
 </tr>
 <tr>
 <td><code>emit-object</code></td>
-<td>Native <code>.o</code> / <code>.a</code> for <code>@export</code> free functions</td>
+<td>Library <code>@export</code> fns → native object/archive + <code>.symbols</code></td>
 </tr>
 <tr>
 <td><code>bindgen</code></td>
-<td>Generate editable Jog <code>extern</code> bindings from a C header</td>
+<td>Generate Jog <code>extern</code> bindings from a C header (libclang)</td>
 </tr>
 <tr>
 <td><code>deps</code></td>
@@ -107,7 +107,8 @@
 <ul>
 <li>Path: <code>.jog</code> file, directory with <code>jog.mod</code>, or <code>jog.mod</code></li>
 <li><code>--module name=dir</code> — map a <code>require</code>d module (repeatable)</li>
-<li><code>build</code>: <code>-o OUT</code>, <code>--keep-asm</code>, <code>--keep-c</code>, <code>--target wasm32-emscripten</code>, <code>--libdir</code> / <code>-L</code>, <code>--object</code></li>
+<li><code>build</code>: <code>-o OUT</code>, <code>--keep-asm</code>, <code>--keep-c</code>, <code>--race</code>, <code>--object PATH</code>, <code>--target wasm32-emscripten</code>, <code>--libdir</code> / <code>-L</code></li>
+<li><code>test</code>: <code>--all</code>, <code>--fuzz NAME</code>, <code>--fuzz-iters N</code>, <code>--fuzz-seed N</code> (coverage-guided mutation)</li>
 <li><code>check</code>: <code>--diag=json</code>, <code>--test</code></li>
 <li><code>deps --flags</code> — print <code>--module</code> flags for a tool or editor</li>
 <li><code>emit-object</code>: <code>-o OUT.a|OUT.o</code> for a library path; writes a sibling <code>OUT.symbols</code></li>
@@ -128,7 +129,7 @@
 </tr>
 <tr>
 <td><code>JOG_BUILD</code></td>
-<td>JogBuild path for tools that want resolved <code>deps --flags</code></td>
+<td>Path to <code>jog-build</code> (JogLSP module flags)</td>
 </tr>
 <tr>
 <td><code>JOG_CACHE</code></td>
@@ -136,7 +137,7 @@
 </tr>
 <tr>
 <td><code>JOG_INDEX</code></td>
-<td>JogBuild local package index root</td>
+<td>JogBuild package index root</td>
 </tr>
 <tr>
 <td><code>EMCC</code></td>

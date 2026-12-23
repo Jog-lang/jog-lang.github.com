@@ -34,7 +34,7 @@ On browsers, sound playback still needs a user gesture before SDL3 can resume th
 
 ## Short window example
 
-Copied from JogSDL `examples/window/main.jog` (not re-checked here — this environment has no v2 `jog`).
+Copied from JogSDL `examples/window/main.jog`.
 
 ```jog
 import jog_sdl.sdl

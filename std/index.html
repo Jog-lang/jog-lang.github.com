@@ -53,7 +53,7 @@
       </header>
       <article class="wiki-content">
         <h1>Std</h1>
-<p>The standard library ships with the compiler (<code>../std</code> next to the <code>jog</code> binary, or <code>$JOG_ROOT/std</code>). Confirm with <code>jog roots</code>. Import as <code>import std.&lt;package&gt;</code>; refer by last segment (<code>mem.heap</code>) or alias when supported.</p>
+<p>The standard library ships with the compiler (<code>../std</code> next to the <code>jog</code> binary, or <code>$JOG_ROOT/std</code>). Confirm with <code>jog roots</code>. Import as <code>import std.&lt;package&gt;</code>; refer by last segment (<code>mem.heap</code>) or alias (<code>import std.mem as m</code>).</p>
 <h2>Conventions</h2>
 <ul>
 <li><strong>Allocation is a context.</strong> Methods that allocate declare <code>with (a: mem.Allocator)</code>. Containers do not store an allocator.</li>
@@ -81,7 +81,7 @@
 <tr>
 <td><code>std.io</code></td>
 <td><code>print</code> / files / logger</td>
-<td><strong>Import currently broken</strong> — use builtin <code>print</code></td>
+<td>OK — <code>import std.io</code>; use <code>io.println</code></td>
 </tr>
 <tr>
 <td><code>std.mem</code></td>
@@ -111,7 +111,7 @@
 <tr>
 <td><code>std.arena</code></td>
 <td>Bump <code>Arena</code></td>
-<td>Parse/import gaps possible</td>
+<td>OK</td>
 </tr>
 <tr>
 <td><code>std.fs</code></td>

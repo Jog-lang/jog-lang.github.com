@@ -1,5 +1,6 @@
 ---
 title: Platforms
+status: works-in-v1
 ---
 
 # Platforms
@@ -14,4 +15,4 @@ expect fn platform_name(): str
 actual fn platform_name(): str = "posix"
 ```
 
-`jog.mod` may list `targets windows linux macos` for coverage. Prefer comparing `.len` (or bytes) until `str ==` is solid.
+`jog.mod` may list `targets windows linux macos` for coverage. The example suite tests `platform_name().len == 5`.

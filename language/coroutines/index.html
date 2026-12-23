@@ -49,27 +49,106 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Coroutines</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Coroutines</h1>
-<p>Stackful coroutines. On the Zig tip, native builds support both the older runtime-style entry points and the newer structured forms:</p>
-<pre data-lang="jog" class="language-jog"><code class="language-jog">fn answer(): i64 {
-    var v: i64 = 0
-    scope {
-        val task = go { 40 + 2 }
-        v = task.join()
-    }
-    return v
-}</code></pre>
+<p>Jog coroutines are <strong>stackful</strong>: each one has its own stack, a coroutine is just a function that does not run to completion before returning, and any function may suspend. There is no <code>async</code>/<code>await</code>, no future type, and no split between &quot;async functions&quot; and ordinary ones.</p>
+<p>Two things follow from that. You can call any existing function from a coroutine, and a coroutine may block in the middle of a normal loop. The cost is one stack per coroutine, which is why starting one asks for an <code>Allocator</code>.</p>
+<p>Compare Go, where a goroutine is scheduled by the runtime across OS threads, and Kotlin, where <code>suspend</code> colours a function and the compiler rewrites it into a state machine. Jog takes the Go shape (stacks, channels, <code>select</code>) and the coroutine is the unit of scheduling.</p>
+<h2>Starting one: the runtime form</h2>
+<p><code>go(fn, arg)</code> starts <code>fn(arg)</code> as a coroutine and returns at once. <code>yield()</code> gives the scheduler a chance to run somebody else. <code>coro_drain()</code> runs until every coroutine started this way has finished.</p>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">fn worker(arg: *byte) {
     print(&quot;w1\n&quot;)
     yield()
     print(&quot;w2\n&quot;)
+}
+
+fn runWorkers() {
+    go(worker, null)
+    coro_drain()                       // run until the worker finishes
 }</code></pre>
-<p>You can also use <code>go(fn, arg)</code>, <code>coro_drain()</code>, <code>Chan&lt;T&gt;</code>, and <code>select</code> on native targets. See <a href="../../tour/">Tour</a> for the surface summary.</p>
-<h2>Wasm note</h2>
-<p>On <code>--target wasm32-emscripten</code>, non-yielding <code>go</code> work is available today, but <code>yield</code> and channel park points still panic until the runtime can use Wasm stack-switching and/or JSPI.</p>
+<p><code>worker</code> prints <code>w1</code>, suspends at <code>yield</code>, and finishes when the scheduler resumes it. The argument is a single pointer — pass a struct pointer when more is needed.</p>
+<p>This form is the most predictable thing in the section: it starts no scope, allocates no channel, and only needs the stack allocator.</p>
+<h2>Starting one: the structured form</h2>
+<p><code>scope { … }</code> opens a region. <code>go { … }</code> inside it starts a coroutine that belongs to the scope, and <code>scope</code> does not return until every child has finished.</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">var ran: i64 = 0
+
+// `scope` waits for every child before it returns.
+fn scopeDemo(): i64 {
+    ran = 0
+    scope {
+        go with (mem.heap()) {
+            ran = 1
+        }
+    }
+    return ran
+}</code></pre>
+<p><code>scopeDemo</code> always returns 1: the child runs inside the scope, and the scope waits. The <code>with (mem.heap())</code> supplies the allocator for the child&#x27;s stack — a <code>go</code> block cannot start without one in scope, and that includes <code>main</code>.</p>
+<p>That is the whole of structured concurrency as it works on this build: a region that waits. The design goes further — a failing child cancels its siblings and the scope reports the first error — but do not depend on that yet.</p>
+<h2>Waiting for a result</h2>
+<p><code>go</code> returns a <code>Task&lt;T&gt;</code>, and <code>join()</code> is meant to give you the value. It does not work here:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">// Not usable on this build (see below).
+var v: i64 = 0
+scope {
+    val task = go with (mem.heap()) { 40 + 2 }
+    v = task.join()
+}</code></pre>
+<p>Assigning the result fails with <code>assignment type mismatch</code>, and <code>return task.join()</code> compiles but returns a wrong value. Until that is fixed, two shapes do work: let the child write a value that the scope has joined (as <code>scopeDemo</code> does), or use <code>go(fn, arg)</code> with <code>coro_drain()</code> and communicate through a global.</p>
+<h2>select</h2>
+<p><code>select</code> waits on several channel operations and runs the arm that is ready first. Two arms are dependable here: a timeout and a default.</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn selectTimeout(): i64 {
+    var got: i64 = 0
+    scope {
+        select {
+            timeout(1) { got = 99 }
+        }
+    }
+    return got
+}
+
+fn selectDefault(): i64 {
+    var got: i64 = 0
+    scope {
+        val ch = Chan&lt;i64&gt;.init(0) with (mem.heap())
+        select {
+            recv(ch) { v -&gt; got = v }
+            default { got = 5 }
+        }
+    }
+    return got
+}</code></pre>
+<p><code>timeout(ms)</code> takes milliseconds; <code>selectTimeout</code> returns 99 after about one. <code>default</code> runs when no other arm can proceed, so <code>selectDefault</code> takes the <code>default</code> arm and returns 5 — the unbuffered channel has no sender and <code>default</code> makes the <code>recv</code> non-blocking.</p>
+<p>The four arm forms are <code>recv(ch) { v -&gt; … }</code>, <code>send(ch, v) { … }</code>, <code>timeout(ms) { … }</code> and <code>default { … }</code>. Only the last two avoid a producer/consumer handoff, which is why only they appear above.</p>
+<h2>Channels are not dependable yet</h2>
+<p><code>Chan&lt;T&gt;</code> exists: <code>Chan&lt;i64&gt;.init(capacity)</code> allocates with a context allocator, <code>send</code> and <code>recv</code> move values, <code>close</code> ends the stream, <code>for v in ch</code> drains until close, and <code>recv()</code> returns the value with an error.</p>
+<p>Creating a channel and closing it are fine. <strong>Handing a value from one coroutine to another is not.</strong> In a ten-iteration producer/consumer test run as ten separate programs, four runs failed: two hung partway through and two read a value that was not the one sent. That is far too often to build on.</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">// The API shape. Do not rely on the handoff on this build.
+scope {
+    val ch = Chan&lt;i64&gt;.init(4) with (mem.heap())
+    go with (mem.heap()) {
+        ch.send(1)
+        ch.send(2)
+        ch.close()
+    }
+    for v in ch {
+        // may hang, or may see fewer values than were sent
+    }
+}</code></pre>
+<p>Treat a channel pipeline as a design sketch until this is fixed. For real work on this build, use <code>go(fn, arg)</code> with <code>coro_drain()</code>, or <code>scope</code> plus a global that the scope has joined — both are exercises in the sections above, and both are stable.</p>
+<h2>Contexts at launch</h2>
+<p>A coroutine carries the contexts it was started with. <code>go with (mem.heap()) { … }</code> sets the allocator for the child&#x27;s stack and for allocating calls inside its body; a <code>with (value) { … }</code> block around the <code>go</code> does the same for block form.</p>
+<p>The design also says a child inherits the contexts of its scope unless it overrides them, so a <code>go</code> inside a function that declares <code>with (a: mem.Allocator)</code> needs no <code>with</code> of its own. Do not count on that yet: write <code>go with (…)</code> explicitly, and see <a href="../contexts/">Contexts</a> for how a context is matched and where it comes from.</p>
+<h2>The scheduler</h2>
+<p>This build runs coroutines on one OS thread, switching at suspension points: <code>send</code>, <code>recv</code>, <code>sleep(ms)</code>, <code>timeout</code>, and <code>yield()</code>. A coroutine that computes for a long time without reaching one of those points keeps the thread, so put a <code>yield()</code> in the body of a long loop.</p>
+<p>Nothing is preempted. That also means a data race between coroutines is impossible here — but it is not a promise the language makes, so do not build on it as a guarantee.</p>
+<p>The Zig-hosted runtime also provides M:N dispatcher pools (<code>dispatcher_pool</code>, <code>dispatcher_single</code>), which multiplex coroutines over several OS threads. <code>@threadLocal var</code> is per OS worker, not per coroutine. In the browser the target is run-to-completion scheduling with no yielding between JavaScript turns, so a <code>go</code> there behaves like a deferred call rather than a coroutine. Neither of those is exercised by the examples yet.</p>
+<h2>See also</h2>
+<ul>
+<li><a href="../contexts/">Contexts</a> — the allocator a <code>go</code> needs</li>
+<li><a href="../errors/">Errors</a> — <code>error?</code>, <code>defer</code>, <code>errdefer</code>, and the <code>Task</code> failure path</li>
+<li><a href="../memory/">Memory</a> — stacks are allocations too</li>
+</ul>
       </article>
       <footer class="wiki-footer">
         <p>Jog 0.2.x-v2 · early preview</p>

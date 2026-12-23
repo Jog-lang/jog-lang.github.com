@@ -49,7 +49,7 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Syntax</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Syntax</h1>
@@ -60,12 +60,42 @@
 
 fn square(x: i64): i64 = x * x</code></pre>
 <p>Visibility defaults to public; <code>private</code> / <code>private(package)</code> / <code>private(file)</code> narrow it.</p>
-<h2>Not yet on v2</h2>
-<ul>
-<li><code>if</code> as an expression (<code>return if …</code>)</li>
-<li>Lambdas / trailing lambdas</li>
-<li>Default parameter values</li>
-</ul>
+<h2>Expressions</h2>
+<p><code>if</code> is an expression, so a small decision can be one line:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn sign(x: i64): i64 = if x &gt; 0 { 1 } else if x &lt; 0 { -1 } else { 0 }</code></pre>
+<p>A lambda is a value; a call that takes the last lambda can put it outside the parentheses:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn apply(x: i64, f: (i64) -&gt; i64): i64 = f(x)
+
+fn triple(n: i64): i64 = apply(n) { it * 3 }</code></pre>
+<p>Parameters can have defaults, and a call may name them — including inside a larger expression:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn connect(host: str, port: i64 = 80, retries: i64 = 3): i64 = port + retries
+
+fn connectCalls(): i64 = connect(&quot;db&quot;) + connect(&quot;db&quot;, 8080) + connect(host: &quot;db&quot;, retries: 0)</code></pre>
+<h2><code>when</code> on enums</h2>
+<p><code>when</code> matches enum variants, with an <code>else</code> when the variants are not exhausted:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">enum Ev {
+    A
+    B
+}
+
+fn withElse(e: Ev): i64 {
+    return when e {
+        A -&gt; 1
+        else -&gt; 0
+    }
+}</code></pre>
+<p>A payload binds on the way in, so the arm body can use it. Type tests use <code>is</code>, in an expression or in <code>if</code>:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn isA(e: Ev): bool = e is A
+
+fn ifIs(e: Ev): i64 {
+    if e is A {
+        return 1
+    }
+    return 0
+}</code></pre>
+<h2>Gaps on this build</h2>
+<p><code>when</code> takes enum arms and <code>else</code> only. Integer and string literal arms, <code>in</code> ranges, <code>is T</code> arms, a subjectless <code>when { cond -&gt; }</code>, nested patterns with literals (<code>Click(Pt(x: 0, y))</code>), <code>_</code> arms, and <code>Some(x)</code>/<code>None</code> arms on an optional all fail — the first five at parse time, the rest at lowering. Write a chain of <code>if</code> instead.</p>
+<p><code>sum += f(x)</code> where <code>f</code> is a lambda value fails with <code>assignment type mismatch</code>; <code>sum = sum + f(x)</code> works. Function values do not escape yet, so a lambda cannot be stored in a field and called later.</p>
       </article>
       <footer class="wiki-footer">
         <p>Jog 0.2.x-v2 · early preview</p>

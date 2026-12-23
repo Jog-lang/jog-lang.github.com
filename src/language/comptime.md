@@ -1,9 +1,16 @@
 ---
 title: Comptime
+status: partial
 ---
 
 # Comptime
 
-`size(T)` and `align(T)` are compile-time builtins. `@test` marks test functions.
+`size(T)` and `align(T)` are compile-time builtins:
 
-User-defined `@Annotation` codegen and rich reflection remain after the current tip.
+```jog
+fn layout(): usize = size(Point) + align(Point)
+```
+
+`@test` marks test functions; `expect fn` / `actual fn` give per-platform coverage (see [Platforms](../platforms/)).
+
+Design status: layout builtins and test selection work; `typeInfo` reflection is on the roadmap (no public API yet). User-defined `@Annotation` codegen stays after the current tip.

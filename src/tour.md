@@ -41,11 +41,7 @@ fn add(a: i32, b: i32): i32 {
 
 fn square(x: i64): i64 = x * x
 
-fn sign(x: i64): i64 {
-    if x > 0 { return 1 }
-    if x < 0 { return -1 }
-    return 0
-}
+fn sign(x: i64): i64 = if x > 0 { 1 } else if x < 0 { -1 } else { 0 }
 
 fn sumTo(n: i64): i64 {
     var total: i64 = 0
@@ -56,7 +52,7 @@ fn sumTo(n: i64): i64 {
 }
 ```
 
-`for` is the only loop: `for cond { }`, `for i in a..b { }`. `if` is a **statement** on this tip (not an expression). Plain enums use exhaustive `when`:
+`for` is the workhorse loop: `for cond { }` is the while-loop form, and `for i in a..b { }` iterates a half-open range. `while (cond) { }` is also accepted (the JogSDL demos use it). `if` is an expression — a two-branch decision can be one line. Plain enums use exhaustive `when`:
 
 ```jog
 enum Color {
@@ -72,7 +68,25 @@ fn code(c: Color): i64 {
 }
 ```
 
-Enum payloads are still a gap on v2. Lambdas, defaults, embedding, tuple field access, and native structured-concurrency forms have landed on the current tip.
+Enum payloads, lambdas, and `if` expressions work — `when` takes enum arms (plus `else`), and a call can put its final lambda outside the parentheses:
+
+```jog
+enum Shape {
+    Circle(r: f64)
+    Empty
+}
+
+fn area(s: Shape): f64 {
+    return when s {
+        Circle(r) -> 3.0 * r * r
+        Empty -> 0.0
+    }
+}
+
+fn apply(x: i64, f: (i64) -> i64): i64 = f(x)
+
+fn triple(n: i64): i64 = apply(n) { it * 3 }
+```
 
 ## Packages
 
@@ -123,7 +137,7 @@ fn maxOf<T: cmp.Ordered>(a: T, b: T): T {
 }
 ```
 
-Coroutines on native v2 now include `scope`, `go { }`, `go(fn, arg)`, `Task.join()`, `Chan<T>`, and `select`. On `wasm32-emscripten`, non-yielding work runs today, but `yield` and channel park points still wait on Wasm stack-switching / JSPI support.
+Coroutines on v2: `go(fn, arg)` + `yield()` + `coro_drain()`, plus the structured `scope { … }` / `go with (…) { … }` and `select` (`timeout` / `default`) forms. Channels exist, but channel send/recv handoff is not dependable on this tip and `Task.join` is not usable yet — see [Coroutines](../language/coroutines/).
 
 ## Manifest
 

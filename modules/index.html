@@ -57,7 +57,7 @@
 <ul>
 <li>A <strong>package</strong> is one folder of <code>.jog</code> files (or the module root’s listed sources). It is the unit of namespacing and imports.</li>
 <li>A <strong>module</strong> is a project: a tree of packages with one <code>jog.mod</code> at the root.</li>
-<li>Import paths are dot-separated: <code>import std.list</code>, <code>import std.mem as m</code> (when aliases bind). Circular imports are errors.</li>
+<li>Import paths are dot-separated: <code>import std.list</code>, or alias with <code>import std.mem as m</code>. Circular imports are errors.</li>
 </ul>
 <p>The entry point is <code>fn main()</code> in the <strong>root package</strong>. <code>*.test.jog</code> files load only under <code>jog test</code>.</p>
 <h2><code>jog.mod</code></h2>

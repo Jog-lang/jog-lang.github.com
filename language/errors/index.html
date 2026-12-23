@@ -49,19 +49,59 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Errors</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Errors</h1>
-<p>Design: fallible functions return <code>error?</code> as the last result; sentinels in <code>std.error</code> compare by identity.</p>
-<p><strong>On the Zig tip today:</strong> top-level <code>val ErrX = &amp;global</code> does not lower, so importing <code>std.error</code> / <code>std.io</code> is unreliable. Guide demos use <code>(T, bool)</code> until that lands.</p>
-<pre data-lang="jog" class="language-jog"><code class="language-jog">fn lookup(key: i64): (i64, bool) {
+<p>Design: fallible functions return an optional error as the last result; sentinel errors compare by identity.</p>
+<p>On this tip, sentinel errors with <strong>concrete optional-pointer returns</strong> work end to end:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">struct NotFound {
+    tag: u8
+}
+
+fn NotFound.message(): str = &quot;not found&quot;
+
+var notFound: NotFound
+
+val ErrNotFound = &amp;notFound
+
+fn lookup(key: i64): (i64, *NotFound?) {
     if key == 1 {
-        return 42, true
+        return 42, null
     }
-    return 0, false
+    return 0, ErrNotFound
 }</code></pre>
-<p>There is no <code>try</code> / <code>?</code> propagation sugar on this tip.</p>
+<p>Callers test <code>err != null</code>, compare identity (<code>err == ErrNotFound</code>), and propagate:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn twice(key: i64): (i64, *NotFound?) {
+    val (v, err) = lookup(key)
+    if err != null {
+        return 0, err
+    }
+    return v * 2, null
+}</code></pre>
+<p><code>errdefer</code> fires when the function returns a non-null last result, and the allocator arrives as a context:</p>
+<pre data-lang="jog" class="language-jog"><code class="language-jog">fn build(fail: bool): (bytes, *NotFound?) with (a: mem.Allocator) {
+    val (buf, err) = a.alloc(16, 1)
+    if err != null {
+        return bytes(), ErrNotFound
+    }
+    errdefer {
+        a.free(buf)
+        released += 1
+    }
+    if fail {
+        return bytes(), ErrNotFound
+    }
+    return buf, null
+}</code></pre>
+<p>Call it with an explicit allocator: <code>build(false) with (mem.heap())</code>.</p>
+<h2>Gaps on this build</h2>
+<ul>
+<li><code>error?</code> (universe interface) returns arrive <strong>null</strong> at the caller — use concrete <code>*T?</code> returns.</li>
+<li><code>!!</code> on a val-bound <strong>function-call</strong> result is a check error; null-check, then use the value (field paths with <code>!!</code> are fine).</li>
+<li><code>defer f(args)</code> with a free function <strong>segfaults</strong> on this tip; <code>defer method()</code> works (see <a href="../memory/">Memory</a>).</li>
+<li>There is no <code>try</code> / <code>?</code> propagation sugar on this tip.</li>
+</ul>
       </article>
       <footer class="wiki-footer">
         <p>Jog 0.2.x-v2 · early preview</p>

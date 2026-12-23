@@ -49,16 +49,19 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Interfaces</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Interfaces</h1>
 <p>Structural interfaces: a value matches if it has the required methods (and fields when specified).</p>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">interface Named {
     fn greet(): str
-}</code></pre>
-<h2>Caveats on v2</h2>
-<p>Interface methods that return <code>str</code> have been observed to segfault in some harnesses — keep smoke tests thin and prefer integer-returning methods until this tip stabilizes.</p>
+}
+
+fn nameOf(n: Named): str = n.greet()</code></pre>
+<p><code>str</code>-returning interface methods work (see <code>NotFound.message()</code> in <a href="../errors/">Errors</a>).</p>
+<h2>Gaps on this build</h2>
+<p><code>when</code>-<code>is</code> arms are not on this tip — use <code>e is A</code> in <code>if</code> or expressions instead (see <a href="../types/">Types</a>).</p>
       </article>
       <footer class="wiki-footer">
         <p>Jog 0.2.x-v2 · early preview</p>

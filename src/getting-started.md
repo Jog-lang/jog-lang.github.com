@@ -4,7 +4,7 @@ title: Getting started
 
 # Getting started
 
-Jog’s product compiler is Zig-hosted **`jog`** (`jog` 0.2.x-v2) on [JogCompiler](https://github.com/Jog-lang/JogCompiler) branch **`develop`** (alias **`v2`**). Branches `seed` (C stage-0) and `develop-jogc` (pre-cut self-hosted Jog) are archives only.
+Jog’s product compiler is Zig-hosted **`jog`** (`jog` 0.2.x-v2) on [JogCompiler](https://github.com/Jog-lang/JogCompiler) branch **`develop`** (`v2` is a deprecated alias of `develop`). Branches `seed` (C stage-0) and `develop-jogc` (pre-cut self-hosted Jog) are archives only.
 
 ## Prerequisites
 
@@ -23,9 +23,12 @@ zig build
 ./zig-out/bin/jog roots
 ```
 
+On a host without the distro `clang-devel` / `libclang-dev` package (unversioned `libclang.so`),
+`zig build` fails only on the separate `jog-bindgen` tool — build with `zig build -Dbindgen=false` instead.
+
 Put `./zig-out/bin/jog` on your `PATH`, or set `JOG` to its full path. Std and core must be discoverable: either leave them next to the binary layout, or set `JOG_ROOT` to the checkout (the folder that contains `std/` and `core/`). Confirm with `jog roots`.
 
-You should see a line like `jog 0.2.12-v2 (zig host, …)`.
+You should see a line like `jog 0.2.15-v2 (zig host, …)`.
 
 ## Hello module
 
@@ -52,7 +55,7 @@ jog build . -o out/hello
 ./out/hello
 ```
 
-Builtin `print` writes bytes (add your own newline). `import std.io` is not reliable on this tip yet — see [Std](../std/). Add `out/` to `.gitignore`.
+Builtin `print` writes bytes (add your own newline); `import std.io` also works — see [Std](../std/). Add `out/` to `.gitignore`.
 
 Try a compiler example after the build:
 

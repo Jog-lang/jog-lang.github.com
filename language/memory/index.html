@@ -49,11 +49,11 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Memory</h1>
-        
+        <p class="status-row"><span class="badge badge-partial">partial</span></p>
       </header>
       <article class="wiki-content">
         <h1>Memory</h1>
-<p>Manual allocation through <code>mem.Allocator</code>. Containers take the allocator as a context on allocating methods.</p>
+<p>Manual allocation through <code>mem.Allocator</code>. Containers take the allocator as a context on allocating methods — see <a href="../contexts/">Contexts</a>.</p>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">import std.mem
 
 fn block(): usize {
@@ -65,7 +65,7 @@ fn block(): usize {
     }
 }</code></pre>
 <p>Spec helpers like free-standing <code>new</code> / <code>alloc</code> sugar are not all present — call allocator methods.</p>
-<p><strong>Caveat:</strong> <code>defer</code> has been observed to segfault in some programs on this tip; prefer explicit frees in hot smoke paths until this tip stabilizes.</p>
+<p><strong>Caveat:</strong> <code>defer f(args)</code> where <code>f</code> is a free function <strong>segfaults</strong> on this tip; <code>defer method()</code> (for example <code>defer ar.release()</code>) works. Use method-form <code>defer</code> or explicit frees in smoke paths.</p>
       </article>
       <footer class="wiki-footer">
         <p>Jog 0.2.x-v2 · early preview</p>

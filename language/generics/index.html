@@ -49,20 +49,31 @@
     <main class="wiki-main">
       <header class="wiki-header">
         <h1 class="wiki-title">Generics</h1>
-        
+        <p class="status-row"><span class="badge badge-works-in-v1">works in V1</span></p>
       </header>
       <article class="wiki-content">
         <h1>Generics</h1>
 <pre data-lang="jog" class="language-jog"><code class="language-jog">import std.cmp
 
 fn maxOf&lt;T: cmp.Ordered&gt;(a: T, b: T): T {
-    if a &gt; b { return a }
+    if a &gt; b {
+        return a
+    }
     return b
 }
 
 struct Pair&lt;A, B&gt; {
     first: A
     second: B
+}
+
+fn Pair&lt;A, B&gt;.swap(): Pair&lt;B, A&gt; =
+    Pair&lt;B, A&gt;(first: self.second, second: self.first)
+
+fn pairs(): i64 {
+    val start = Pair&lt;i64, i64&gt;(first: 1, second: 2)
+    val back = start.swap().swap()
+    return back.first + maxOf(3, 7)
 }</code></pre>
 <p>User <code>op&lt;=&gt;</code> / <code>op==</code> methods still do not always make operators apply for constraints — stick to types that already satisfy <code>Ordered</code> / <code>Comparable</code>.</p>
       </article>

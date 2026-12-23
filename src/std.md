@@ -4,7 +4,7 @@ title: Std
 
 # Std
 
-The standard library ships with the compiler (`../std` next to the `jog` binary, or `$JOG_ROOT/std`). Confirm with `jog roots`. Import as `import std.<package>`; refer by last segment (`mem.heap`) or alias when supported.
+The standard library ships with the compiler (`../std` next to the `jog` binary, or `$JOG_ROOT/std`). Confirm with `jog roots`. Import as `import std.<package>`; refer by last segment (`mem.heap`) or alias (`import std.mem as m`).
 
 ## Conventions
 
@@ -19,13 +19,13 @@ The standard library ships with the compiler (`../std` next to the `jog` binary,
 |---|---|---|
 | `std.c` | C aliases, libc / runtime bindings | Used by other packages |
 | `std.cmp` | `Ordered`, `Comparable`, numeric sets | OK |
-| `std.io` | `print` / files / logger | **Import currently broken** — use builtin `print` |
+| `std.io` | `print` / files / logger | OK — `import std.io`; use `io.println` |
 | `std.mem` | `Allocator`, `heap()` | OK |
 | `std.testing` | `@test` helpers | OK |
 | `std.list` | `List<T>` | OK |
 | `std.map` | `Map<K, V>` (+ `fnv1a`) | OK |
 | `std.strbuilder` | Growable text buffer | OK |
-| `std.arena` | Bump `Arena` | Parse/import gaps possible |
+| `std.arena` | Bump `Arena` | OK |
 | `std.fs` | Files, join, list | Host-dependent |
 | `std.conv` | Parse/format integers & floats, hex | OK |
 | `std.os` | args, env, pid, hostname, … | OK |

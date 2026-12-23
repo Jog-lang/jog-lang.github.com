@@ -1,5 +1,6 @@
 ---
 title: Interfaces
+status: partial
 ---
 
 # Interfaces
@@ -10,8 +11,12 @@ Structural interfaces: a value matches if it has the required methods (and field
 interface Named {
     fn greet(): str
 }
+
+fn nameOf(n: Named): str = n.greet()
 ```
 
-## Caveats on v2
+`str`-returning interface methods work (see `NotFound.message()` in [Errors](../errors/)).
 
-Interface methods that return `str` have been observed to segfault in some harnesses — keep smoke tests thin and prefer integer-returning methods until this tip stabilizes.
+## Gaps on this build
+
+`when`-`is` arms are not on this tip — use `e is A` in `if` or expressions instead (see [Types](../types/)).
